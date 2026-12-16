@@ -5,6 +5,14 @@
 
 ---
 
+## 1.1.100 — Inspector 帧预算补丁（吸收自 king）
+
+**吸收**
+- #105 `INSPECTOR_FRAME_BUDGET_RECORD_OVERHEAD`：Cordis 树快照写入 state 时给记录外壳预留 1KiB；真超过整帧预算时只丢弃这次的 `cordis/tree` 帧并保留上一帧，其它 topic 的超限、采集器/序列化/监听器异常仍按宿主原语义抛出。宿主 `lib/index.js` 与渲染端 `lib/client.js` 双端覆盖（吸收自 kingcharleslzy-ai/dsh-purge 的 #95/#96）。
+- 新增目标文件键 `experimental-inspector`，同时定位 0.3.0-rc.2 的 `dsh-experimental-inspector/lib/index.js` 与 `lib/client.js`。
+
+**验证**
+- 新增 `test/inspector-budget.test.mjs`：正常入队、超限保留上一帧、无上一帧时撤回、其它 topic 照旧抛出、旧版预算锚点预留 1KiB、重复应用幂等。
 
 ## 1.1.99 — 0.3.0-rc.2 吸收批次：恢复原生插话 + 系统提示不钉历史 + 桌面端稳定性
 
