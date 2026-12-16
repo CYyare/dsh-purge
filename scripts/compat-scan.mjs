@@ -43,18 +43,39 @@ if (!aiBase || !fs.existsSync(aiBase)) {
   process.exit(2);
 }
 
-const { ALL_PATCHES, targetFiles } = await import(new URL('../lib/core.js', import.meta.url).href);
+const { ALL_PATCHES, targetFiles, applyReplacementsToText } = await import(new URL('../lib/core.js', import.meta.url).href);
 const files = targetFiles(aiBase, process.env.DSH_HOME || '');
 const asPaths = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
+const repsOf = (p) => (Array.isArray(p.replacements)
+  ? p.replacements
+  : (p.patterns ?? []).map((pat) => ({ pattern: pat, replace: p.replace })));
 const hitOf = (p, text) => {
   const markers = p.markers || [];
   if (markers.length && markers.some((m) => text.includes(m))) return 'applied';
-  const reps = p.replacements || [];
+  const reps = repsOf(p);
   const found = reps.some((r) =>
     r.pattern instanceof RegExp ? r.pattern.test(text) : typeof r.pattern === 'string' && text.includes(r.pattern));
   return found ? 'match' : 'miss';
 };
+
+const byId = new Map(ALL_PATCHES.map((x) => [x.id, x]));
+const rawText = new Map();
+const readText = (fp) => {
+  if (!rawText.has(fp)) {
+    try { rawText.set(fp, fs.readFileSync(fp, 'utf8').replace(/\r\n/g, '\n')); } catch { rawText.set(fp, null); }
+  }
+  return rawText.get(fp);
+};
+// 级联补丁（chainedAfter）：在前置补丁的产物上继续检查。
+const textFor = (p, fp) => {
+  const base = readText(fp);
+  if (base == null || !p.chainedAfter) return base;
+  const prev = byId.get(p.chainedAfter);
+  if (!prev) return base;
+  try { return applyReplacementsToText(base, prev, fp).text; } catch { return base; }
+};
+const rank = (s) => (s === 'match' ? 3 : s === 'applied' ? 2 : s === 'miss' ? 1 : 0);
 
 const rows = [];
 for (const p of ALL_PATCHES) {
@@ -63,11 +84,15 @@ for (const p of ALL_PATCHES) {
   for (const k of keys) {
     const fps = asPaths(files[k]);
     if (fps.length === 0) { per.push('nofile'); continue; }
-    let text;
-    try { text = fs.readFileSync(fps[0], 'utf8'); } catch { per.push('nofile'); continue; }
-    per.push(hitOf(p, text));
+    let best = 'nofile';
+    for (const fp of fps) {
+      const text = textFor(p, fp);
+      if (text == null) continue;
+      const h = hitOf(p, text);
+      if (rank(h) > rank(best)) best = h;
+    }
+    per.push(best);
   }
-  const rank = (s) => (s === 'match' ? 3 : s === 'applied' ? 2 : s === 'miss' ? 1 : 0);
   const best = per.sort((a, b) => rank(b) - rank(a))[0] || 'nofile';
   rows.push({
     id: p.id, name: p.name, layer: p.layer_en || p.layer, status: best,

@@ -214,3 +214,11 @@ node scripts/backfill-backups.mjs             # 实际补 + 刷新清单
 2. 对每一条 `drift`：从宿主里拷出改写后的片段 → `--reanchor set <id> <index> "<片段>"` 先自救；确认稳定后再写进 `lib/compat-022.js` 发版；
 3. 新增/失效的补丁同步更新 `RETIRED` / `CHAINED` 与夹具；
 4. `npm test` 全绿后发 tag。
+
+
+## 9. 0.3.0（rc.2）适配（1.1.96）
+
+- 新增 `lib/compat-030.js`：按 id 给 12/13/14/18/40/55/56/72/74/77/87/88/91/98 追加 0.3.0 锚点；56/77 变成 `retiredIfMissing`（锚点缺失时不计漂移）。
+- `targetFiles()`：`dsh-tools` 自动并入 `lib/shared-*.js`；`dsh-tools-ptc` 追加 `dsh-tool-registry-ptc` 两个文件；`dsh-system-prompt` 成为 55/87/88 的新落点。
+- 官方更新接力修复（#100 `OFFICIAL_UPDATE_HANDOFF_CWD_TEMP`）：接力用的 cmd 加 `cd /d "%TEMP%"` 且 spawn 带 `cwd: TEMP`，wscript 模板开头把 `sh.CurrentDirectory` 指向临时目录。根因：接力进程继承安装目录为 cwd，NSIS 备份 `MoveFileExW` 报 error 32（另一个程序正在使用此文件），更新回滚并重启旧版。
+- 实测：0.3.0-rc.2 临时树 apply → 71 applied / 6 already / 12 missing_file / 1 skipped，39 个改动文件全部 `node --check` 通过；本机 0.2.2-rc.5 宿主 `lib/main.js` 已打上 #100。
