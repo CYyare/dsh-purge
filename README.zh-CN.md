@@ -4,16 +4,16 @@
 
 <h1 align="center">⚔️ dsh-purge 个人修复版</h1>
 
-<p align="center"><strong>Version 1.1.89 · 适配 dsh 0.2.2-rc.5</strong></p>
+<p align="center"><strong>Version 1.1.98 · 适配 dsh 0.3.0-rc.2</strong></p>
 
 <p align="center">
-  <em>社区镜像的<b>个人自用修复分支</b>：只做新版本适配、补丁锚点维护与工程化加固，不改变原项目定位、不新增能力、不承诺任何效果。</em>
+  <em>社区镜像的<b>个人自用修复分支</b>：以新版本适配、补丁锚点维护与工程化加固为主，不改变原项目定位、不承诺任何效果。</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/CYyare/dsh-purge"><img src="https://img.shields.io/badge/repo-CYyare%2Fdsh--purge-1a73e8" alt="repo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d" alt="MIT license"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.5-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.2-blue" alt="DSH"></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
 </p>
 
@@ -58,7 +58,7 @@
 |---|---|---|
 | 原始项目 | `YuJunZhiXue/dsh-purge` | 作者：小杨（`LICENSE` 中版权声明的权利人）。**仓库已被作者删除** |
 | 社区镜像 | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | 上游删库前的全量转存；本分支代码基线为 1.1.71 |
-| 本分支 | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | 个人修复版，当前 1.1.89 |
+| 本分支 | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | 个人修复版，当前 1.1.98 |
 
 **本分支为此做的具体承诺**：
 
@@ -119,12 +119,14 @@
 
 | 方向 | 内容 |
 |---|---|
-| 宿主适配 | 0.2.2-rc.5 下 **77/87** 补丁生效；#32/#53（Web 身份）、#40（完整提示词）、#13/#14/#35/#54/#60/#62/#67/#74 等补上 rc.5 锚点 |
-| 抗升级 | 锚点重定向 `--reanchor`（宿主里拷一段原文即可自救，不必改代码）、`patchDrift()` 漂移诊断、`retired` 分类 |
-| 回归 | 58 个真实宿主文件的夹具 + 25 项 `node:test`；落盘前 `node --check` 语法门禁 |
+| 宿主适配 | 0.3.0-rc.2 下 **83/91** 补丁生效（1 条退役、7 条为未装可选包跳过）；新增 0.3.0 兼容层（`lib/compat-030.js`），覆盖 #12/#13/#14/#40/#55/#56/#60/#62/#72/#74/#77/#87/#88/#91/#98 与桌面壳 #45/#82/#83 的锚点变化 |
+| 抗升级 | 锚点重定向 `--reanchor`（宿主里拷一段原文即可自救，不必改代码）、`patchDrift()` 漂移诊断、`retired` / `retiredIfMissing` 分类、`compat-scan` 对照新宿主源码预判失效补丁 |
+| 回归 | 0.2.2-rc.5 真实宿主文件夹具 + 34 项 `node:test`；落盘前 `node --check` 语法门禁；`fixtures/dsh-0.2.2-rc.5` |
 | 可观测 | `--doctor`（文本 + `--json`）、`--audit` 审计日志（apply / revert / reanchor） |
 | 回滚 | 每个被改文件旁 `.dshpurge.bak` + sha256 清单；`--revert` 前校验，备份被改过就拒绝；`scripts/backfill-backups.mjs` 可从 `app.asar` 找回原始文件 |
-| 运行时 | Tier A 守卫（审批放行 / fs 放行）；Tier B 按 id 关插件（重复提醒、结果剪枝） |
+| 运行时 | Tier A 守卫（审批放行 / fs 写入·编辑·删除放行，`DSH_PURGE_RUNTIME_GUARDS=0` 可关）；Tier B 按 id 关插件（重复提醒、结果剪枝） |
+| 更新与换包 | 修复官方更新把手持 cwd 锁在安装目录导致 NSIS 失败的问题（#45 / `official-update.wscript` 切到临时目录）；重启/换包/卸载路径清理 `ELECTRON_RUN_AS_NODE` 与会话注入变量；asar 换包后自动收紧/重签与自修复 CLI 入口 |
+| 备份 | 升级后无 marker 补丁的产物不再覆盖原件备份（1.1.97）；`refreshStaleBaksForUpgrade` 判定改为“当前文件未被打过补丁才刷新” |
 | 其他 | Windows 备份 EPERM、rename 覆盖、单实例写入（不误伤其它安装）等平台问题 |
 | 发布 | CI 只跑语法与测试；出包与发布手动执行，不自动发布 |
 
@@ -159,12 +161,14 @@ cd /path/to/dsh-purge
 # 4) 重启宿主 → 点会话标题旁的 dsh-purge → 清洗 → 应用
 ```
 
-升级宿主后按三步走：
+升级宿主后按三步走（桌面端需要显式指定宿主，路径换成你的安装位置）：
 
-```bash
-node bin/dsh-purge.js --doctor     # 体检：版本 / 覆盖 / 漂移 / 守卫 / 备份
+```powershell
+$env:DSH_SURFACE='desktop'; $env:DSH_HOME="$env:USERPROFILE\.dsh"
+$env:DSH_BASE='D:\Program Files\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai'
+node bin/dsh-purge.js --doctor     # 体检：版本 / 覆盖 / 漂移 / 守卫 / 备份（加 --json 可机读）
 node bin/dsh-purge.js --reanchor set <补丁号> <索引> "<宿主原文>"   # 有漂移就重锚
-npm test && npm run release        # 回归 + 出包
+npm test                           # 回归（34 项）
 ```
 
 判断标准：漂移 0、备份 N/N 校验通过、运行时守卫已启用。任一项掉了就是该看一眼的信号。

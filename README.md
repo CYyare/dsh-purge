@@ -4,16 +4,16 @@
 
 <h1 align="center">⚔️ dsh-purge — personal fix fork</h1>
 
-<p align="center"><strong>Version 1.1.89 · targets dsh 0.2.2-rc.5</strong></p>
+<p align="center"><strong>Version 1.1.98 · targets dsh 0.3.0-rc.2</strong></p>
 
 <p align="center">
-  <em>A <b>personal maintenance fork</b> of the community mirror: version adaptation, patch-anchor upkeep and engineering hardening only. No change of purpose, no new capability, no promises about results.</em>
+  <em>A <b>personal maintenance fork</b> of the community mirror: mainly version adaptation, patch-anchor upkeep and engineering hardening. No change of purpose, no promises about results.</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/CYyare/dsh-purge"><img src="https://img.shields.io/badge/repo-CYyare%2Fdsh--purge-1a73e8" alt="repo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d" alt="MIT license"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.5-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.2-blue" alt="DSH"></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
 </p>
 
@@ -60,7 +60,7 @@ The original README states the following conditions. They are quoted verbatim, h
 |---|---|---|
 | Original project | `YuJunZhiXue/dsh-purge` | Author: 小杨 (the copyright holder in `LICENSE`). **Repository deleted by the author** |
 | Community mirror | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | Full dump taken before deletion; this fork's code baseline is 1.1.71 |
-| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.89 |
+| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.98 |
 
 **What this fork commits to**:
 
@@ -112,12 +112,14 @@ Any commercial use that violates these terms, and all of its consequences (legal
 
 | Area | Detail |
 |---|---|
-| Host adaptation | **77/87** patches applied on 0.2.2-rc.5; new rc.5 anchors for #32/#53, #40, #13/#14/#35/#54/#60/#62/#67/#74 |
-| Upgrade resilience | `--reanchor` (copy a snippet from the host, no code change), `patchDrift()`, `retired` classification |
-| Regression | 58 real host files as fixtures + 25 `node:test` cases; `node --check` gate before writing |
+| Host adaptation | **83/91** patches applied on 0.3.0-rc.2 (1 retired, 7 skipped for uninstalled optional packages); new 0.3.0 compatibility layer (`lib/compat-030.js`) covering anchor changes in #12/#13/#14/#40/#55/#56/#60/#62/#72/#74/#77/#87/#88/#91/#98 and desktop shell #45/#82/#83 |
+| Upgrade resilience | `--reanchor` (copy a snippet from the host, no code change), `patchDrift()`, `retired` / `retiredIfMissing` classification, `compat-scan` to predict broken anchors against a new host tree |
+| Regression | 0.2.2-rc.5 real-host fixtures + 34 `node:test` cases; `node --check` gate before writing; `fixtures/dsh-0.2.2-rc.5` |
 | Observability | `--doctor` (text + `--json`), `--audit` log for apply/revert/reanchor |
 | Rollback | `.dshpurge.bak` next to every patched file + sha256 manifest; `--revert` refuses a tampered backup; `scripts/backfill-backups.mjs` recovers originals from `app.asar` |
-| Runtime | Tier A guards (approval allow / fs allow); Tier B config disables (repeat reminders, result pruning) |
+| Runtime | Tier A guards (approval allow / fs write·edit·delete allow, disable with `DSH_PURGE_RUNTIME_GUARDS=0`); Tier B config disables (repeat reminders, result pruning) |
+| Update & swap | Official updater cwd lock on the install dir (NSIS failure) fixed in #45 / `official-update.wscript` (switch to temp dir); relaunch/swap/uninstall paths strip `ELECTRON_RUN_AS_NODE` and session-injected variables; asar swap re-tightens / re-signs and self-repairs the CLI entry |
+| Backups | Marker-less patch outputs no longer overwrite original backups after upgrade (1.1.97); `refreshStaleBaksForUpgrade` refreshes only when the current file carries no patch |
 | Platform | Windows backup EPERM, rename-overwrite, single-instance writes |
 | Release | CI runs syntax + tests only; packing and publishing are manual, nothing is auto-published |
 
@@ -148,12 +150,14 @@ cd /path/to/dsh-purge
 # 4) restart the host → click dsh-purge beside the session title → Clean → Apply
 ```
 
-After a host upgrade:
+After a host upgrade (on desktop, point the CLI at the host explicitly; adjust the path):
 
-```bash
-node bin/dsh-purge.js --doctor     # host version / coverage / drift / guards / backups
+```powershell
+$env:DSH_SURFACE='desktop'; $env:DSH_HOME="$env:USERPROFILE\.dsh"
+$env:DSH_BASE='D:\Program Files\DeepSeek Harness\resources\app\dsh\node_modules\@deepseek-ai'
+node bin/dsh-purge.js --doctor     # host version / coverage / drift / guards / backups (add --json for machine output)
 node bin/dsh-purge.js --reanchor set <patchId> <index> "<verbatim from host>"   # if something drifted
-npm test && npm run release        # regression + package
+npm test                           # regression (34 tests)
 ```
 
 Green means: drift 0, backups N/N verified, runtime guards enabled.
