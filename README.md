@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ dsh-purge — personal fix fork</h1>
 
-<p align="center"><strong>Version 1.1.98 · targets dsh 0.3.0-rc.2</strong></p>
+<p align="center"><strong>Version 1.1.99 · targets dsh 0.3.0-rc.2</strong></p>
 
 <p align="center">
   <em>A <b>personal maintenance fork</b> of the community mirror: mainly version adaptation, patch-anchor upkeep and engineering hardening. No change of purpose, no promises about results.</em>
@@ -60,7 +60,7 @@ The original README states the following conditions. They are quoted verbatim, h
 |---|---|---|
 | Original project | `YuJunZhiXue/dsh-purge` | Author: 小杨 (the copyright holder in `LICENSE`). **Repository deleted by the author** |
 | Community mirror | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | Full dump taken before deletion; this fork's code baseline is 1.1.71 |
-| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.98 |
+| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.99 |
 
 **What this fork commits to**:
 

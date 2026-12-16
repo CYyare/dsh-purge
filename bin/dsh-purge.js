@@ -10,6 +10,7 @@ import * as anchors from "../lib/anchors.js";
 import * as doctor from "../lib/doctor.js";
 import * as audit from "../lib/audit.js";
 import { summarizeRuntimeGuards } from "../lib/runtime-guards.js";
+import { markPatchesApplied } from "../lib/reapply.js";
 
 const args = process.argv.slice(2);
 
@@ -253,6 +254,14 @@ function runReanchor(rawArgs) {
       }
     } else {
       console.log("  ⚠ 未定位 shim 目录，跳过注入");
+    }
+    if (hosts.length > 0) {
+      try {
+        const rev = markPatchesApplied();
+        console.log(`  已记录应用版本 / applied rev: ${rev}`);
+      } catch (e) {
+        console.log(`  ⚠ 写入应用版本失败: ${e}`);
+      }
     }
     console.log("");
     console.log("全部完成 / All done。重启 dsh 生效 / Restart dsh to take effect.");

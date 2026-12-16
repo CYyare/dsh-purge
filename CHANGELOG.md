@@ -6,6 +6,21 @@
 ---
 
 
+## 1.1.99 — 0.3.0-rc.2 吸收批次：恢复原生插话 + 系统提示不钉历史 + 桌面端稳定性
+
+**修复**
+- #85/#86 改为回收型补丁，恢复 0.3.0-rc.2 原生 steer：Ctrl+Enter / 队列插话重新即时插入下一步，不再被一律改成下一轮（吸收自 realMisakaMikoto/dsh-purge 1.2.5）
+- #101 `SYSTEM_PROMPT_UPDATE_NOT_PINNED`：0.3.0-rc.2 把 `inHistory` 改成 `systemPromptUpdate` 透传，置 undefined 让系统提示每步替换，避免旧提示词被钉进历史（吸收自 NANA7MI0/dsh-purge-go 0.9.1）
+- #102 `BROWSER_COOKIE_NAME_IGNORE_PORT`：桌面端会话 cookie 名不再含随机端口，避免 `dsh-auth-*` 随重启累积撑爆 16KB 请求头导致 431 打不开（吸收自 kingcharleslzy-ai/dsh-purge）
+- #103 `HOST_MAX_HTTP_HEADER_SIZE`：桌面 host 子进程追加 `--max-http-header-size=262144`，兜住已经累积的历史 cookie
+- #104 `ASK_USER_WAIT_CAPPED`：ask_user_question 尊重模型给的 timeout，只把 `-1`（无限等）收成 300 秒，避免整个 turn 永久挂住
+
+**新增**
+- `naWhenUnmatched` 补丁元语义：补丁锚点对不上且没有待应用内容时，状态记为 `na` 而不是 `skipped`（回收型/已自带补丁用），`patchStatus` 与 `applyPatches` 同步支持
+- 新增目标文件键 `host-authentication-token`、`tool-ask-user`
+- 新增 `test/community-101.test.mjs`（7 条测试）
+
+
 ## 1.1.98 — 重启/换包不再继承工具会话环境
 
 **修复**
