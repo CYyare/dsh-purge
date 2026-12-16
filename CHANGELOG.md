@@ -6,6 +6,22 @@
 ---
 
 
+## 1.1.96 — 0.3.0-rc.2 兼容层 + 官方更新 cwd 锁修复
+
+**修复**
+- 新版本（0.3.0-rc.2）安装后，官方更新接力进程继承安装目录为 cwd，NSIS 备份 `MoveFileExW` 报 error 32，更新回滚并重启旧版；现在接力脚本与 spawn 都切到 TEMP（#100 `OFFICIAL_UPDATE_HANDOFF_CWD_TEMP`），wscript 模板开头也把 `sh.CurrentDirectory` 指向临时目录
+- 当前已打 #45 的旧宿主（skipIfMarked）不会自动刷新注入代码，#100 单独重打这两行，已应用到本机 0.2.2-rc.5 宿主 `lib/main.js`
+
+**适配**
+- 新增 `lib/compat-030.js`：0.3.0 重构后的锚点（12/13/14/18/40/55/56/72/74/77/87/88/91/98）
+- #56/#77 在 0.3.0 下改为 `retiredIfMissing`（锚点缺失按退场处理，不计漂移）
+- `targetFiles`：`dsh-tools` 扫描 `lib/shared-*.js`；`dsh-tools-ptc` 追加 `dsh-tool-registry-ptc`；55/87/88 追加 `system-prompt` 文件键
+- 0.3.0-rc.2 临时树模拟：71 applied / 6 already / 12 missing_file / 1 skipped，39 个改动文件全部通过 `node --check`；桌面壳 45/83/84/82 在 0.3.0 main.js 上同样命中
+
+**工程化**
+- `scripts/compat-scan.mjs` 支持 chainedAfter 与同 key 多文件取最高 rank
+- 新增 `test/compat-030.test.mjs`（5 条），全量 30 条测试通过
+
 ## 1.1.95 — 发布流程改为手动，CI 只跑测试
 
 **其他**
