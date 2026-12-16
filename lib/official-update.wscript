@@ -77,7 +77,7 @@ if (!ok) {
       try { fso.MoveFolder(prev, appDir); log('restored-app'); } catch (backErr) { log('restored-app ' + backErr); }
     }
   }
-  try { sh.Environment('PROCESS').Remove('ELECTRON_RUN_AS_NODE'); } catch (ignore) {}
+  try { var ee = sh.Environment('PROCESS'); var ev = ['ELECTRON_RUN_AS_NODE','DSH_SHELL','DSH_SESSION_ID','DSH_WEB_URL','DSH_INSTALL_DIR','DSH_NODE_EXECUTABLE','DSH_PROFILE_DIR','DSH_PERMISSION_MODE','DSH_PURGE_RESTART','BILLION_CONTEXT_NATIVE']; for (var ei = 0; ei < ev.length; ei++) { try { ee.Remove(ev[ei]); } catch (eerr) {} } } catch (ignore) {}
   sh.Run('"' + exe + '"', 1, false);
   log('started-old');
 } else {
@@ -88,7 +88,7 @@ if (!ok) {
     marker.Close();
     log('marker');
   } catch (markerErr) { log('marker ' + markerErr); }
-  try { sh.Environment('PROCESS').Remove('ELECTRON_RUN_AS_NODE'); } catch (ignore2) {}
+  try { var ee2 = sh.Environment('PROCESS'); var ev2 = ['ELECTRON_RUN_AS_NODE','DSH_SHELL','DSH_SESSION_ID','DSH_WEB_URL','DSH_INSTALL_DIR','DSH_NODE_EXECUTABLE','DSH_PROFILE_DIR','DSH_PERMISSION_MODE','DSH_PURGE_RESTART','BILLION_CONTEXT_NATIVE']; for (var ei2 = 0; ei2 < ev2.length; ei2++) { try { ee2.Remove(ev2[ei2]); } catch (eerr2) {} } } catch (ignore2) {}
   sh.Run('"' + exe + '"', 1, false);
   log('started');
 }

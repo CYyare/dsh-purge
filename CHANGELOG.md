@@ -6,6 +6,18 @@
 ---
 
 
+## 1.1.98 — 重启/换包不再继承工具会话环境
+
+**修复**
+- 从工具子进程或旧会话拉起桌面端时，不再把 `ELECTRON_RUN_AS_NODE` 与 `DSH_WEB_URL`/`DSH_SESSION_ID`/`DSH_INSTALL_DIR` 等只属于当前会话的变量带给新主进程。之前换包重启脚本若从带这些变量的环境启动，新实例会以 node 模式退出或主窗口永久隐藏并 `connection lost`，表现为「更新后打不开」
+- 覆盖所有重启/换包入口：`lib/restart-desktop.js`、`lib/desktop.js` 三个 PowerShell/Shell 脚本模板与 WSH 脚本、`lib/official-update.wscript`、`lib/core.js` 的 `envForDetachedSpawn`、`lib/uninstall-restart.js`
+- 新增 `test/relaunch-env.test.mjs`
+
+## 1.1.97 — 升级后备份基线修正
+
+**修复**
+- 官方升级后刷新旧备份时，当前文件已是「无标记补丁」（布局、审批句、工具结果裁剪等 9 条）也会被误判为官方新文件，导致 `.dshpurge.bak` 被写成本身已是补丁版的内容、失去回滚原件的意义；现在按补丁回放判断当前文件是否已打补丁，是则保留升级前备份
+
 ## 1.1.96 — 0.3.0-rc.2 兼容层 + 官方更新 cwd 锁修复
 
 **修复**
