@@ -1,5 +1,22 @@
 # CHANGELOG
 
+> 1.8.21 起本仓库合并了 kingcharleslzy-ai/dsh-purge 1.8.20 的完整代码与补丁体系；以下 1.1.x 条目是合并前的 CYyare 分支历史记录。
+
+## 1.8.21 — 吸收 kingcharleslzy-ai/dsh-purge 1.8.20
+
+**合并**
+- 以 king 1.8.20（157c9aa）为主干合并全部补丁、插件面板与自检体系（补丁编号、配置项、文档均按上游为准）。
+
+**保留的 CYyare 分支增强**
+- 运行时守卫 `lib/runtime-guards.js` 接入 `lib/index.js`（`DEFAULTS.runtimeGuards = true`，`DSH_PURGE_RUNTIME_GUARDS=0` 可关）：审批一律 allow、fs 读前校验一律放行。
+- 遥测全关补丁重新编号为 #106/#107/#108（`lib/patches/telemetry.mjs`），targetFiles 新增 `product-analytics`、`product-telemetry-otel`、`session-telemetry-otel` 三个键。
+- `shippedPresetYml()` 收录 `dsh-sdk-preset/presets/*.patch.yml`，使 #43 同时清洗 SDK 预设副本。
+- 移除已被 king 体系取代的旧模块/脚本/测试/文档（旧 `compat-022`、`doctor`、`compat-scan` 等），保留 `runtime-guards` 与新增 `fork-extras` 测试。
+- 新增 `test/fork-extras.test.mjs`，覆盖遥测补丁、SDK 预设目标与运行时守卫接线。
+
+**验证**
+- `npm ci --ignore-scripts` 后 `npm test`：1085 个用例，1080 通过，5 个为环境相关失败（本机 PowerShell 执行策略 / 无符号链接权限 / `~/.dsh/prompt-inject.md` 用户文件缺少上游条款）。
+
 本分支的改动分三类记录：**修复**（让它在当前宿主上跑对）、**吸收**（从社区分支引入更好的做法）、**扩展**（新增能力或工程化）。
 更早期的逐轮技术细节见 [ADAPTATION-NOTES.md](ADAPTATION-NOTES.md)。
 

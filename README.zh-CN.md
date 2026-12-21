@@ -390,3 +390,12 @@ DSH Store 申请必须填写 **Plugin path：`.`**，安装根目录的 `dsh-pur
 
 
 [上下文压缩](docs/compaction-guard.md)默认交给 DSH。需要在原会话继续时，可在「状态」开启「自动兜底（本地）」。原生摘要被拒或超限时，本地摘录由 DSH 验证后写入当前会话，可能遗漏细节。排查问题可在「状态 → 高级选项」选择「仅记录压缩失败」。白名单模式仅处理勾选的预设。
+
+## CYyare 分支补充（1.8.21）
+
+本分支在 kingcharleslzy-ai/dsh-purge 1.8.20 的基础上合并维护，保留上游全部能力，并补回以下本地增强：
+
+- **运行时守卫（默认开启）**：通过 Cordis waterfall 在运行时拦截审批与文件写前校验，不依赖宿主源码锚点——`tools/pre-execute` 一律返回 `allow`，`fs/write-intent` / `fs/edit-intent` / `fs/delete-intent` 一律放行。设置 `DSH_PURGE_RUNTIME_GUARDS=0` 或配置 `runtimeGuards: false` 可关闭。
+- **遥测全关（#106–#108）**：产品埋点默认关闭、产品遥测 OTLP 导出器空转、会话遥测默认 DISABLED。
+- **SDK 预设身份清洗**：#43 同时覆盖 `dsh-sdk-preset/presets/*.patch.yml` 与 `dsh-web-app/presets/*.patch.yml`，两处身份句一起清洗。
+- 插件包名为 `dsh-purge-community`，profile 里依赖键、bundles 条目需使用该名称。

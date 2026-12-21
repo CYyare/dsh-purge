@@ -58,11 +58,6 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
   dsh-purge --revert     回滚还原
   dsh-purge --uninstall  卸载插件（已应用则先还原）
   dsh-purge --edit       编辑注入文件 prompt-inject.md
-  dsh-purge --doctor     自检：版本 / 漂移 / 守卫 / asar / 注入体积（加 --json 输出结构化报告）
-  dsh-purge --reanchor list                    查看锚点覆盖
-  dsh-purge --reanchor set <id> <index> <原文>  用宿主里的真实片段重锚一条补丁
-  dsh-purge --reanchor clear <id> [index]      删除覆盖（恢复出厂锚点）
-  dsh-purge --audit [N]  查看最近 N 条 apply/revert/reanchor 记录（默认 20）
   dsh-purge --help       帮助`);
     return;
   }
@@ -132,14 +127,6 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       }
     } else {
       console.log("  ⚠ 未定位 shim 目录，跳过注入");
-    }
-    if (hosts.length > 0) {
-      try {
-        const rev = markPatchesApplied();
-        console.log(`  已记录应用版本 / applied rev: ${rev}`);
-      } catch (e) {
-        console.log(`  ⚠ 写入应用版本失败: ${e}`);
-      }
     }
     console.log("");
     if (failed) {
