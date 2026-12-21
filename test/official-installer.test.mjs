@@ -176,7 +176,8 @@ test("#473 distinguish a worker that never logged, a missing component and an ex
   fs.unlinkSync(script);
   assert.throws(report, /组件缺失或不可读.*worker.ps1/);
   const source = fs.readFileSync(new URL("../lib/official-installer-launch.jsw", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /-ExecutionPolicy/i);
+  assert.match(source, /-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%DSH_UPDATE_WORKER%"/);
+  assert.doesNotMatch(source, /-ExecutionPolicy\s+(?!Bypass)/i);
 });
 
 test("#539 an unbuilt package stops before runtime preparation, even with both scripts present", async t => {

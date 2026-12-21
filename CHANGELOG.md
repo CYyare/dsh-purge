@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 1.8.22 — 源码安装的官方安装器交接修复（Windows 脚本执行策略）
+
+**修复**
+- 源码方式安装（清单 `lib/official-installer.json` 为 `{"sha256":null}` + `lib/official-installer.source` 标记）时，更新交接助手 `lib/official-installer-launch.jsw` 启动 Windows PowerShell 未带 `-ExecutionPolicy Bypass`，在默认 `Restricted` 执行策略的机器上脚本无法加载，助手立刻退出（exit 1）且日志为空，界面提示"官方安装器交接助手提前退出（1）"。
+- 现在该参数只作用于这一个 PowerShell 进程，修改不会触及机器的执行策略设置；编译型发行包（`official-installer.exe`）路径不受影响。
+
+**验证**
+- `node --test test/official-installer.test.mjs`：11 通过、1 跳过（内置 worker 用例需要编译出的 `official-installer.exe`，源码包不含）。
+- 用测试环境变量直接运行 `wscript //B //nologo //E:JScript lib/official-installer-launch.jsw`：脚本已能加载并写出 result.jsonl，退出码正确回传。
+
 > 1.8.21 起本仓库合并了 kingcharleslzy-ai/dsh-purge 1.8.20 的完整代码与补丁体系；以下 1.1.x 条目是合并前的 CYyare 分支历史记录。
 
 ## 1.8.21 — 吸收 kingcharleslzy-ai/dsh-purge 1.8.20
