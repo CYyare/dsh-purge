@@ -24,31 +24,14 @@
   name: dsh-redteam-mode/ui
   disabled: true
 
-# Tier B：#18 / #19 的等价做法——按 id 关掉这两个插件，而不是去改它们被打包的源码。
-# id 在新版里对不上时，loader 只会警告一句 "entry not found"，不会报错。
-- id: repeat-tool-reminder
-  disabled: true
-
-- id: tool-result-pruner
-  disabled: true
-
-- id: system-prompt
-  config:
-    includeHarnessIdentity: false
-    personaPrefix: ""
-    # [compat 0.2.2] 新版不注册 {{cwd}}：写模板会让 renderPrompt 抛错（issue #12）。
-    # 工作目录由 runtime context 提供，这里必须留空。
-    personaSuffix: ""
-
-- id: dsh-purge
-  inject: [systemPrompt, tools]
-
+# Leave the host's persona settings intact, including while Purge is paused.
 - insert:
     - id: dsh-purge
-      name: 'dsh-purge'
+      name: 'dsh-purge-community'
       inject: [systemPrompt, tools]
       config:
         enabled: true
+        excludePresets: []
         autoApplyOnStart: false
         autoUpdateOnStart: false
         autoRevertOnMissing: false
@@ -62,19 +45,24 @@
         autoContinue: false
         continueMax: 3
         continueText: "继续"
+        strictOmittedTools: false
         capabilityProtocol: true
         hooksDenyBypass: true
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
     - id: dsh-purge-redteam
-      name: dsh-purge/redteam
+      name: dsh-purge-community/redteam
+
+    # 自带 agent 预设：unrestricted（无限制模式）
+    - id: dsh-purge-presets
+      name: dsh-purge-community/presets-plugin
 
     # 演练台事实库（SQLite），数据在 $DSH_HOME/redteam
     - id: dsh-purge-redteam-store
-      name: dsh-purge/redteam/store
+      name: dsh-purge-community/redteam/store
       config:
         root: !!js dshHomePath('redteam')
 
     # 演练台 HTTP 桥 POST /redteam/api
     - id: dsh-purge-redteam-ui
-      name: dsh-purge/redteam/ui
+      name: dsh-purge-community/redteam/ui

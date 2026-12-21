@@ -28,18 +28,10 @@ default-prompt-inject.md
 
 # 本机官方安装包、解包目录、拆出的压缩包
 /deepseek-harness-*.exe
+/lib/official-installer.exe
 /official-harness-unpacked/
 /official-harness-payload.7z
 *.asar
 *.asar.bak
 
-# 兼容扫描产物
-compat-report.json
-
-# 打包校验和
-*.sha256
-
-# 本地笔记：只在本地，不入库、不随包发布
-PROJECT-INTENT.md
-local-*
-.private/
+market-dist/

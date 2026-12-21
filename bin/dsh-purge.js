@@ -1,18 +1,14 @@
 #!/usr/bin/env node
 
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
-import { fileURLToPath } from "node:url";
+import { operationErrors } from "../lib/restore-host.mjs";
+import { runtimeIssue } from "../lib/windows-runtime-check.mjs";
+import { manualApplyProfileError } from "../lib/manual-apply-profile.js";
 import * as core from "../lib/core.js";
+import { applySelectedHost, markPatchesApplied } from "../lib/reapply.js";
 import * as rules from "../lib/rules.js";
-import * as anchors from "../lib/anchors.js";
-import * as doctor from "../lib/doctor.js";
-import * as audit from "../lib/audit.js";
-import { summarizeRuntimeGuards } from "../lib/runtime-guards.js";
-import { markPatchesApplied } from "../lib/reapply.js";
 
-const args = process.argv.slice(2);
+import { pathToFileURL } from "node:url";
+import { realpathSync } from "node:fs";
 
 function printStatus(state) {
   const out = [];
@@ -31,6 +27,9 @@ function printStatus(state) {
   out.push(`  shim 目录      ${state.shim_dir || "未定位 / not found"}`);
   out.push(`  备份 / backup  ${state.has_backup ? "有 / yes" : "无 / no"}`);
   out.push(`  注入文件       ${state.override_path}`);
+  for (const row of state.liangshen_prompt?.files || []) out.push(["  梁神提示词",row.status,row.file,row.error].filter(Boolean).join(" "));
+  if (state.host_layout) out.push("  运行入口证据   " + state.host_layout.note);
+  if (state.asar_handoff?.phase === "failed") out.push("  换包失败，磁盘计数不能确认已加载 " + (state.asar_handoff.detail || ""));
   out.push(`  注入状态       ${state.override_status}`);
   out.push("");
   out.push(`  补丁 ${state.patches_applied}/${core.ALL_PATCHES.length} 已清洗, ${state.patches_pending} 待清洗`);
@@ -38,14 +37,19 @@ function printStatus(state) {
     const s = state.patch_status[p.id];
     const mark = s === "applied" ? "✓" : s === "pending" ? "✗" : "·";
     out.push(`    ${mark} [#${String(p.id).padEnd(2)}] ${p.name.padEnd(30)} ${p.layer}/${p.layer_en} — ${s}`);
+    if (p.id === 71) {
+      for (const file of state.patch_files?.[71] || []) out.push(`      ${file.status}  ${file.path}`);
+    }
   }
   out.push("");
   out.push(`  shim: dsh.cmd=${state.shim_cmd}  dsh.ps1=${state.shim_ps1}  dsh=${state.shim_bin}`);
   return out.join("\n");
 }
 
-async function main() {
-  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--doctor", "--reanchor", "--audit", "--help"].includes(a));
+export async function main(args = process.argv.slice(2), dependencies = {}) {
+  const hostCore = dependencies.core || core;
+  const hostRules = dependencies.rules || rules;
+  const mode = args.find((a) => ["--apply", "--revert", "--uninstall", "--status", "--edit", "--help"].includes(a));
 
   if (mode === "--help" || args.includes("-h")) {
     console.log(`dsh-purge 用法:
@@ -63,170 +67,36 @@ async function main() {
     return;
   }
 
-
-const PLUGIN_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-
-/** 磁盘上这份插件自己的版本（不是宿主加载的那份）。 */
-function pluginVersion() {
-  try {
-    return String(JSON.parse(fs.readFileSync(path.join(PLUGIN_ROOT, "package.json"), "utf8")).version || "");
-  } catch {
-    return "";
-  }
-}
-
-/** 上一次「应用」写下的版本，用来对比磁盘代码是否已经打进宿主。 */
-function lastAppliedRev(home) {
-  try {
-    return String(fs.readFileSync(path.join(home || "", "dsh-purge", "installed-rev"), "utf8")).trim();
-  } catch {
-    return "";
-  }
-}
-
-/** 插件运行日志（lib/index.js 写在 os.tmpdir() 下）。 */
-function readGuardState() {
-  // 日志会翻滚成 .1：两份都给 summarizeRuntimeGuards，取最后一次 [boot] 之后的记录。
-  try {
-    const base = path.join(os.tmpdir(), "dsh-purge-desktop.log");
-    let text = "";
-    for (const fp of [`${base}.1`, base]) {
-      try {
-        const size = fs.statSync(fp).size;
-        const span = size; // 日志上限 2MB，直接整份读，别把开头的 [boot] 切掉
-        const fd = fs.openSync(fp, "r");
-        const buf = Buffer.alloc(span);
-        fs.readSync(fd, buf, 0, span, size - span);
-        fs.closeSync(fd);
-        text += buf.toString("utf8");
-      } catch { /* 这一份不存在 */ }
-    }
-    if (!text) return { state: "unknown", detail: "读不到插件日志" };
-    return summarizeRuntimeGuards(text);
-  } catch {
-    return { state: "unknown", detail: "读不到插件日志" };
-  }
-}
-
-function readHostVersion(aiBase) {
-  if (!aiBase) return "";
-  for (const rel of [["dsh", "package.json"], ["package.json"]]) {
-    try {
-      const fp = path.join(aiBase, ...rel);
-      const raw = JSON.parse(fs.readFileSync(fp, "utf8"));
-      if (raw && raw.version) return String(raw.version);
-    } catch { /* 下一个 */ }
-  }
-  return "";
-}
-
-async function runDoctor(rawArgs = []) {
-  const state = await core.gatherState();
-  const aiBase = state.ai_base;
-  const home = state.dsh_home;
-
-  let drift = { drift: [], missing: [], pending: [] };
-  if (aiBase) {
-    try { drift = await core.patchDrift(aiBase); } catch { /* 诊断失败也照常出报告 */ }
-  }
-  let injectBytes = 0;
-  try { injectBytes = fs.statSync(path.join(home || "", "prompt-inject.md")).size; } catch { /* 没有注入文件 */ }
-  let asarSealed = false;
-  try { asarSealed = core.desktopAsarStillSealed(); } catch { /* ignore */ }
-
-  const report = doctor.buildDoctorReport({
-    pluginVersion: pluginVersion(),
-    appliedRev: lastAppliedRev(home),
-    surface: state.surface,
-    home,
-    aiBase,
-    hostVersion: aiBase ? readHostVersion(aiBase) : "",
-    patchStatus: state.patch_status,
-    patchTotal: core.ALL_PATCHES.length,
-    retired: core.ALL_PATCHES.filter((x) => x.retired).map((x) => x.id),
-    drift,
-    overrides: anchors.listOverrides(home),
-    guards: readGuardState(),
-    asarSealed,
-    backups: aiBase ? core.verifyBackups(aiBase, home) : { checked: 0, ok: 0, missing: [], stale: [] },
-    injectBytes,
-    settleGuard: fs.existsSync(path.join(home || "", "dsh-purge", "settle-restart.guard")),
-  });
-
-  // --json：给 issue / 脚本用；文本输出与它同源，不会两边对不上。
-  if (rawArgs.includes("--json")) {
-    console.log(JSON.stringify(report, null, 2));
-    return;
-  }
-  console.log(doctor.renderDoctorReport(report));
-}
-
-
-function runAudit(rawArgs) {
-  const i = rawArgs.indexOf("--limit");
-  const n = i >= 0 ? Number(rawArgs[i + 1]) : 20;
-  const rows = audit.readAudit(core.findDshHome(), { limit: Number.isFinite(n) && n > 0 ? n : 20 });
-  if (!rows.length) {
-    console.log("还没有审计记录（apply / revert / reanchor 之后才会有）");
-    return;
-  }
-  for (const row of rows) {
-    const rest = Object.entries(row)
-      .filter(([k]) => k !== "at" && k !== "op")
-      .map(([k, v]) => `${k}=${Array.isArray(v) ? v.length : v}`)
-      .join(" ");
-    console.log(`${row.at}  ${String(row.op).padEnd(9)} ${rest}`);
-  }
-}
-function runReanchor(rawArgs) {
-  const sub = String(rawArgs[1] || "list").toLowerCase();
-  const home = core.findDshHome();
-  if (sub === "list") {
-    const rows = anchors.listOverrides(home);
-    if (!rows.length) return console.log("没有锚点覆盖（出厂锚点）");
-    for (const r of rows) console.log(`#${r.patchId}[${r.index}]  ${r.at}  ${r.host}  ${r.preview}`);
-    return;
-  }
-  if (sub === "set") {
-    const id = Number(rawArgs[2]);
-    const index = Number(rawArgs[3]);
-    const pattern = rawArgs[4];
-    if (!Number.isFinite(id) || !Number.isFinite(index) || !pattern) {
-      return console.log("用法: dsh-purge --reanchor set <patchId> <index> \"<原文片段>\"");
-    }
-    const out = anchors.writeOverride(home, id, index, pattern, { host: readHostVersion(core.findAiBase()) });
-    console.log(`已写入 ${out.file}：#${out.patchId}[${out.index}]`);
-    console.log("下次 --apply / 面板应用时生效；status 也会跟着变。");
-    return;
-  }
-  if (sub === "clear") {
-    const id = Number(rawArgs[2]);
-    const index = rawArgs[3];
-    const n = anchors.clearOverride(home, id, index);
-    console.log(n ? `已删除 ${n} 条覆盖` : "没有匹配的覆盖");
-    return;
-  }
-  console.log("用法: dsh-purge --reanchor list | set <id> <index> <pattern> | clear <id> [index]");
-}
-  if (mode === "--doctor") { await runDoctor(args); return; }
-  if (mode === "--reanchor") { runReanchor(args); return; }
-  if (mode === "--audit") { runAudit(args); return; }
-  const state = await core.gatherState();
+  const state = await hostCore.gatherState();
   console.log(printStatus(state));
   console.log("");
 
   if (mode === "--apply") {
-    if (!state.ai_base) {
-      console.log("[ERROR] " + core.missingAiBaseMessage());
-      console.log("  fix: 把 DSH_BASE 指到含 dsh-agent-instructions/lib 的 @deepseek-ai 目录");
+    const {profileRuntimeOnly} = await import("../lib/profile-scope.mjs");
+    if (profileRuntimeOnly(state.dsh_home)) {
+      console.error("[ERROR] 白名单模式下不能应用共享宿主补丁。");
+      process.exitCode = 1;
+      return;
+    }
+    let failed = false;
+    const desktop = state.surface === "desktop" && process.platform === "win32";
+    if (!state.ai_base && !desktop) {
+      console.log("[ERROR] " + hostCore.missingAiBaseMessage());
       process.exit(1);
     }
-    const inject = rules.resolveInjectText(state.dsh_home);
+    const profileError = manualApplyProfileError(state) || runtimeIssue(state)?.error;
+    if (profileError) {
+      console.error("[ERROR] " + profileError);
+      process.exitCode = 1;
+      return;
+    }
+    const inject = hostRules.resolveInjectText(state.dsh_home);
     if (!inject.text) {
       console.log("[ERROR] 提示词和规则集都是空的，必须先添加提示词");
       process.exit(1);
     }
-    const { hosts, report } = await core.applyPatchesAllHosts(core.ALL_PATCHES, {
+    const selected = desktop ? await applySelectedHost(state) : null;
+    const { hosts, report } = selected?.multi ?? await hostCore.applyPatchesAllHosts(hostCore.ALL_PATCHES, {
       preserveClientBundles: false,
       forApply: true,
     });
@@ -235,18 +105,26 @@ function runReanchor(rawArgs) {
       const m = r.status === "applied" ? "✓ 已清洗" : r.status === "already" ? "- 已是最新" : r.status === "missing_file" ? "⚠ 文件缺失" : `✗ ${r.status}`;
       console.log(`  ${m} patch #${String(r.patch_id).padEnd(2)} ${r.name}`);
     }
+    const summary = hostCore.summarizeApplyReport(report);
+    failed = selected ? !selected.complete : summary.failed.length > 0;
     const flashHost = hosts[0]?.aiBase || state.ai_base;
-    const flash = core.silenceCmdFlash(flashHost);
+    const flash = selected?.flash ?? hostCore.silenceCmdFlash(flashHost);
     console.log(`  cmd-flash=${flash.entry} phase-1=${flash.phase1} ok=${flash.ok}`);
+    for (const row of flash.liangshenDetails?.files || []) console.log(["  梁神提示词",row.status,row.file,row.error].filter(Boolean).join(" "));
+    if (flash.ok === false) failed = true;
     if (hosts.length > 1) {
       console.log(`  多宿主 / multi-host: ${hosts.length} 份 @deepseek-ai 已清洗`);
     }
     console.log(inject.source === "rule"
       ? "  - 使用当前规则集，不改写提示词文件"
       : "  - 使用已有提示词文件");
-    if (state.shim_dir) {
-      const r = await core.patchShim(state.shim_dir);
+    if (selected) {
+      for (const error of selected.errors) console.error(error);
+      if (selected.complete && (selected.swap || summary.applied)) markPatchesApplied();
+    } else if (state.shim_dir) {
+      const r = await hostCore.patchShim(state.shim_dir);
       for (const [fname, st] of Object.entries(r)) {
+        if (typeof st === "string" && /^(error:|write_error|failed)/.test(st)) failed = true;
         if (st === "patched") console.log(`  ✓ shim ${fname} 注入 / injected`);
         else if (st === "already_patched") console.log(`  - shim ${fname} 已注入 / already injected`);
         else if (st === "missing") console.log(`  - shim ${fname} 不存在 / missing`);
@@ -264,44 +142,60 @@ function runReanchor(rawArgs) {
       }
     }
     console.log("");
-    console.log("全部完成 / All done。重启 dsh 生效 / Restart dsh to take effect.");
+    if (failed) {
+      console.error("应用未完成 / Apply incomplete. 请处理上述错误；重启不能修复写入失败。");
+      process.exitCode = 1;
+    } else console.log("全部完成 / All done。重启 dsh 生效 / Restart dsh to take effect.");
   } else if (mode === "--revert") {
-    if (state.ai_base || core.enumeratePatchAiBases().length) {
-      const { reverted, errors } = await core.revertAllHosts();
+    let failed = false;
+    if (state.ai_base || hostCore.enumeratePatchAiBases().length) {
+      const { reverted, errors } = await hostCore.revertAllHosts({verifyRestore:true});
+      if (errors.length) failed = true;
       for (const p of reverted) console.log(`  ✓ 已还原 / Reverted ${p}`);
       for (const [p, e] of errors) console.log(`  ⚠ 还原失败 ${p}: ${e}`);
       if (reverted.length === 0) console.log("  - 没有补丁备份可还原 / no patch backup");
+    } else {
+      console.error("未找到可还原的 DSH 宿主");
+      failed = true;
     }
     if (state.shim_dir) {
-      const r = await core.revertShim(state.shim_dir);
+      const r = await hostCore.revertShim(state.shim_dir);
+      for (const detail of operationErrors(r, state.shim_dir)) {
+        console.error(detail);
+        failed = true;
+      }
       for (const [fname, st] of Object.entries(r)) {
+        if (typeof st === "string" && /^error:/.test(st)) failed = true;
         if (st === "reverted" || st === "stripped_inject") console.log(`  ✓ shim ${fname}: ${st}`);
         else console.log(`  - shim ${fname}: ${st}`);
       }
     }
     console.log("");
-    console.log("回滚完成 / Revert done。重启 dsh 后恢复 / restart to restore.");
+    if (failed) {
+      console.error("回滚未完成 / Revert incomplete. 原文件与失败备份保留，请处理上述错误。");
+      process.exitCode = 1;
+    } else console.log("回滚完成 / Revert done。重启 dsh 后恢复 / restart to restore.");
     console.log("注: prompt-inject.md 保留（用户文件）/ prompt-inject.md kept (user file)");
   } else if (mode === "--uninstall") {
-    const { uninstallPurge } = await import("../lib/uninstall.js");
-    const result = await uninstallPurge();
+    const { uninstallPurge, finishUninstallCleanup } = await import("../lib/uninstall.js");
+    const result = await finishUninstallCleanup(await uninstallPurge());
     if (result.applied) console.log("  已检测到补丁，已还原回原版。");
     else console.log("  未检测到已应用补丁，仍会清除插件文件。");
     if (result.override?.removed) console.log(`  已删除 ${result.override.path}`);
     if (result.stripped?.length) console.log(`  已从 profile 移除: ${result.stripped.join(", ")}`);
     for (const e of result.errors || []) console.log(`  ⚠ ${e}`);
     if (!result.ok) {
-      console.log("  卸载中止：还原失败，插件文件未删除。");
+      console.log("  卸载未完成：请检查上面的还原、注销或文件清理错误。");
       process.exit(1);
     }
     console.log("");
     console.log("卸载完成。请重启 dsh。");
   } else if (mode === "--edit") {
-    const r = core.editOverride(state.dsh_home);
+    const r = hostCore.editOverride(state.dsh_home);
     if (!r.ok && r.needCreate) {
-      await core.installOverride(state.dsh_home, true);
+      await hostCore.installOverride(state.dsh_home, true);
       console.log(`  ✓ 已创建默认注入文件：${state.override_path}`);
-      core.editOverride(state.dsh_home);
+      hostCore.editOverride(state.dsh_home);
     } else {
       console.log(`  → 已打开 ${r.editor} 编辑注入文件：${r.path}`);
     }
@@ -311,7 +205,7 @@ function runReanchor(rawArgs) {
   }
 }
 
-main().catch((e) => {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch((e) => {
   console.error("[dsh-purge] error:", e);
   process.exit(1);
 });

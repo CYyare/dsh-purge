@@ -125,7 +125,7 @@
     instructionHint: true
 
 - id: redteam-tools
-  name: dsh-purge/redteam/tools
+  name: dsh-purge-community/redteam/tools
 
 - id: agent-instructions
   name: '@deepseek-ai/dsh-agent-instructions'
@@ -293,6 +293,9 @@
       name: '@deepseek-ai/dsh-tool-subagent-control'
       disabled: false
 
+    - id: tool-subagent-list-agents
+      name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
+      disabled: false
 
     - id: tool-subagent
       name: '@deepseek-ai/dsh-tool-subagent'
@@ -307,8 +310,6 @@
         # 工具目录里摘掉，子智能体连看都看不到 subagent / subagent_fork / workflow / ralph。
         # maxDepth 同时收成 1 作为二道保险（默认 3 层太深，会白吃并发预算与上下文）。
         maxDepth: 1
-        # [compat 0.2.2] dsh 0.2.2 的 @deepseek-ai/dsh-tool-subagent 直接拒绝 config.toolFilter，
-        # 写入会让整份预设判 registered-broken（issue #7）。叶子约束由上面的 maxDepth: 1 承担。
 
     # Fork omits model selection so provider/model stay equal to the parent and
     # the inherited history remains eligible for KV Cache reuse. This preset
