@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ dsh-purge — personal fix fork</h1>
 
-<p align="center"><strong>Version 1.1.99 · targets dsh 0.3.0-rc.2</strong></p>
+<p align="center"><strong>Version 1.1.101 · targets dsh 0.3.0-rc.4 (rc.2 verified too)</strong></p>
 
 <p align="center">
   <em>A <b>personal maintenance fork</b> of the community mirror: mainly version adaptation, patch-anchor upkeep and engineering hardening. No change of purpose, no promises about results.</em>
@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/CYyare/dsh-purge"><img src="https://img.shields.io/badge/repo-CYyare%2Fdsh--purge-1a73e8" alt="repo"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-65a30d" alt="MIT license"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.2-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blue" alt="DSH"></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
 </p>
 
@@ -60,7 +60,7 @@ The original README states the following conditions. They are quoted verbatim, h
 |---|---|---|
 | Original project | `YuJunZhiXue/dsh-purge` | Author: 小杨 (the copyright holder in `LICENSE`). **Repository deleted by the author** |
 | Community mirror | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | Full dump taken before deletion; this fork's code baseline is 1.1.71 |
-| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.99 |
+| This fork | [CYyare/dsh-purge](https://github.com/CYyare/dsh-purge) | Personal fix fork, currently 1.1.101 |
 
 **What this fork commits to**:
 
@@ -112,7 +112,7 @@ Any commercial use that violates these terms, and all of its consequences (legal
 
 | Area | Detail |
 |---|---|
-| Host adaptation | **83/91** patches applied on 0.3.0-rc.2 (1 retired, 7 skipped for uninstalled optional packages); new 0.3.0 compatibility layer (`lib/compat-030.js`) covering anchor changes in #12/#13/#14/#40/#55/#56/#60/#62/#72/#74/#77/#87/#88/#91/#98 and desktop shell #45/#82/#83 |
+| Host adaptation | **83/91** patches applied on 0.3.0-rc.2; rc.4 静态核验与 rc.2 扫描结果一致且桌面壳补丁全部可落地；new 0.3.0 compatibility layer (`lib/compat-030.js`) covering anchor changes in #12/#13/#14/#40/#55/#56/#60/#62/#72/#74/#77/#87/#88/#91/#98 and desktop shell #45/#82/#83; #43 同步清洗 SDK 预设副本 |
 | Upgrade resilience | `--reanchor` (copy a snippet from the host, no code change), `patchDrift()`, `retired` / `retiredIfMissing` classification, `compat-scan` to predict broken anchors against a new host tree |
 | Regression | 0.2.2-rc.5 real-host fixtures + 34 `node:test` cases; `node --check` gate before writing; `fixtures/dsh-0.2.2-rc.5` |
 | Observability | `--doctor` (text + `--json`), `--audit` log for apply/revert/reanchor |

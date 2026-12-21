@@ -5,6 +5,19 @@
 
 ---
 
+## 1.1.101 — 0.3.0-rc.4 兼容核验 + SDK 预设身份清洗（吸收自 whereareme）
+
+**兼容核验**
+- 0.3.0-rc.4 与 rc.2 的 npm 宿主树对比：96 条补丁扫描结果完全一致（可命中 74 / 已应用 4 / 对不上 4 / 文件缺失 14）；对不上的是 21（软结算）、80（已退场）、85/86（原生 steer 已恢复，`naWhenUnmatched`）；文件缺失的是 7 个预设/钩子包 + 7 个桌面壳文件（npm 树不含桌面壳）。
+- 在 rc.4 抽取的桌面壳 `lib/main.js` 上做补丁序列模拟：#45/#82/#83/#84/#103 全部落地；#46/#100 是旧宿主升级路径的兼容补丁，新宿主 #45 注入的代码已含 cwd/TEMP 修复，无变化属正常。
+
+**吸收**
+- #43 `WEB_PRESET_IDENTITY_STRIP` 的目标文件新增 `dsh-sdk-preset/presets/*.patch.yml`（0.3.0 起官方额外发布的 SDK 预设副本），与 `dsh-web-app/presets/*` 一起清洗身份句（吸收自 whereareme/dsh-purge 1.1.92）。
+- 复核 #12 审批句在 rc.4 上的命中：`dsh-user-approval/lib/index.js` 双引号与 `types/index.js` 单引号两条均覆盖，无需新增。
+
+**验证**
+- 新增 `test/rc4-compat.test.mjs`：SDK 预设副本被 `targetFiles` 收录、#43 在 rc.4 四个 SDK 预设副本上均命中、rc.4 审批句锚点与桌面壳补丁序列模拟。
+
 ## 1.1.100 — Inspector 帧预算补丁（吸收自 king）
 
 **吸收**
