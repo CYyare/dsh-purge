@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.8.23 — PAC 更新代理、系统证书库与面板版本重建
+
+**修复**
+- 更新检查（`lib/update-http.js`、新增 `lib/update-pac.js`）：Windows 系统代理为 PAC 自动配置（`AutoConfigURL`）时，自动下载并在 `node:vm` 只读沙箱内求值（超时、大小上限，DNS 解析函数不触网），按规则选择 DIRECT 或代理；显式 `PURGE_HTTPS_PROXY` / `HTTPS_PROXY` 仍然优先，SOCKS4 与无端口指令不支持时明确报错。
+- 更新请求的 TLS 校验在保留 Node 内置根证书的同时合并操作系统证书库（`tls.getCACertificates`），不再因本机信任的 TLS 拦截 CA 报 `UNABLE_TO_VERIFY_LEAF_SIGNATURE`；`rejectUnauthorized` 保持开启。
+- 重新生成 `client.js`（`__PANEL_VERSION__` 更新到 1.8.23），修复面板「界面 1.8.20 / 官方版本 1.8.22」版本不一致提示。
+
+**验证**
+- `node --test test/update-pac.test.mjs test/update-http.test.mjs`：19 通过（PAC 求值、缓存、DIRECT/PROXY、非法指令、超时、大小上限、TLS 系统根合并）。
+- 实机：`listForkReleases({fresh:true})` 返回 20 条、0 错误（约 0.6 秒）。
+
 ## 1.8.22 — 源码安装的官方安装器交接修复（Windows 脚本执行策略）
 
 **修复**

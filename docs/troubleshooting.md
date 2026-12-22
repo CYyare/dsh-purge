@@ -49,7 +49,7 @@ Linux CLI/Web 先按 README 下载脚本；只有已在仓库根目录才可用 
 
 ## 2. 更新网络、代理、镜像与状态
 
-- 插件内所有更新请求共用 `update-http`。Token 从宿主的 `GITHUB_TOKEN` / `GH_TOKEN` 读取，仅发往 `api.github.com`，跨域不转发；代理优先 `PURGE_HTTPS_PROXY`，再 `HTTPS_PROXY` / `HTTP_PROXY`（支持小写），否则只读 Windows 静态系统代理；尊重 `NO_PROXY`。不改全局代理、不关证书校验。PAC/SOCKS 不支持时明确提示；没有 token 仍可匿名。
+- 插件内所有更新请求共用 `update-http`。Token 从宿主的 `GITHUB_TOKEN` / `GH_TOKEN` 读取，仅发往 `api.github.com`，跨域不转发；代理优先 `PURGE_HTTPS_PROXY`，再 `HTTPS_PROXY` / `HTTP_PROXY`（支持小写），否则只读 Windows 系统代理（静态代理，或 PAC 自动配置在只读沙箱内求值）；尊重 `NO_PROXY`。HTTPS 校验证书合并系统证书库，不改全局代理、不关证书校验。PAC 指令不受支持或 SOCKS4 明确提示；没有 token 仍可匿名。
 - 环境设置需要由启动 DSH 的进程继承；**不要为更新环境而擅自重启**。独立 bootstrap 的自包含下载器不属于这层，不能声称所有入口都已继承。
 - 更新通道里的代理和 GitHub 密钥只用于更新请求：留空继承已有环境（不等于强制直连），清除插件保存的密钥不会删除外部环境变量。凭据存在本机 `dsh-purge/update-channel.json`，不回显、不写日志；公开状态隐藏密钥与代理认证信息。Windows 首次读旧文件时收紧 DACL，保护失败就报错，不降级成明文宽权限。
 - `mirrorUrl` 存于现有 `update-channel.json`，可填完整 HTTPS 前缀或 `gh-proxy.org`；这是可选通道，不默认启用公共服务。显式空值关闭镜像，旧文件未声明则继承 `PURGE_GH_MIRROR`。镜像覆盖发行查询、raw 元数据和归档传输，**GitHub Token 不发给镜像**；安装前官方 API digest / SHA256SUMS 必须经 GitHub（可走现有更新代理）取得，失败停止安装，不能关闭 TLS/SHA256。

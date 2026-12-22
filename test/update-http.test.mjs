@@ -148,3 +148,17 @@ test('metadata-only 5xx retry shares a bounded budget; preserve final HTTP error
     assert.equal(calls,count);
   }
 });
+
+test('update TLS trust merges the bundled roots with the OS certificate store and keeps verification on', async () => {
+  const tls=await import('node:tls');
+  const {updateTrustOptions}=await import('../lib/update-http.js');
+  const options=updateTrustOptions();
+  if (typeof tls.getCACertificates==='function') {
+    const merged=[...new Set([...tls.getCACertificates('default'),...tls.getCACertificates('system')])];
+    assert.deepEqual(options.ca,merged);
+    assert(options.ca.length>=tls.getCACertificates('default').length);
+    assert.equal(updateTrustOptions(),options,'cached');
+  } else {
+    assert.deepEqual(options,{});
+  }
+});

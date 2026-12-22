@@ -4,7 +4,7 @@
 
 ## 行为
 
-- Windows 静态 WinINET 配置优先通过系统 `reg.exe` 只读获取；失败、编码或格式不明确时，使用系统 Windows PowerShell 5.1 以 UTF-8 读取。成功结果缓存 30 秒，失败不缓存；不执行 PAC/WPAD。两个 Windows 助手只在自己的子进程内使用 Windows PowerShell 5.1 系统模块，避免继承 PowerShell 7 模块路径导致 Get-Acl 等命令加载失败；父进程及系统环境不变。
+- Windows 静态 WinINET 配置优先通过系统 `reg.exe` 只读获取；失败、编码或格式不明确时，使用系统 Windows PowerShell 5.1 以 UTF-8 读取。成功结果缓存 30 秒，失败不缓存；不执行 PAC/WPAD。（1.8.23 起：PAC 自动配置会在只读沙箱内求值并支持 DIRECT/PROXY，WPAD 仍不执行。）两个 Windows 助手只在自己的子进程内使用 Windows PowerShell 5.1 系统模块，避免继承 PowerShell 7 模块路径导致 Get-Acl 等命令加载失败；父进程及系统环境不变。
 - 保留原有显式更新代理、环境变量和 `NO_PROXY` 优先级。代理探测失败明确标注 HTTP 尚未发送，不静默改走直连；发行列表降级也保留原原因，不再统称 GitHub API 不可用。
 - `ECONNRESET`、`ECONNREFUSED`、`EPIPE`、`ETIMEDOUT`、`EAI_AGAIN`、`ENETUNREACH`、`EHOSTUNREACH` 最多重试两次，退避 150/300 毫秒。重定向共用重试预算；探测、传输和退避都受原请求总超时约束。收到不完整正文后重试会丢弃该正文。
 - HTTP 错误、认证失败、证书错误、代理配置错误、来源限制、文件过大和 SHA256 不匹配不会被这层重试掩盖。既有 Atom/缓存/归档备用通道策略不变；token 仍仅发送到 GitHub API。
