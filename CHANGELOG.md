@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.8.25 — 合并上游 1.8.20 之后更新（含 1.8.24）并保留本分支增强
+
+**合并**
+- 合入 kingcharleslzy-ai/dsh-purge 1.8.21–1.8.24 与 master 修复：DSH 0.4.0-alpha.1 / 0.3.0-rc.5 适配、新版宿主会话组件与动态设置读取、NEXT 宿主定位（`Invalid selected host`）、运行时 home 复用、市场安装固定提交、设置保存冲突提示等。
+- 冲突处理：`lib/index.js` 同时保留本分支 runtime guards 与上游 runtimeHome 绑定；`package.json` 版本 1.8.25、测试清单取并集（129 个）、安装清单沿用上游格式；文档与 README 版本号同步到 1.8.25 并保留 1.8.22/1.8.23 本分支记录。
+
+**保留**
+- 运行时守卫、遥测默认关闭 #106–108、SDK 预设覆盖、PAC 更新代理与系统证书库（1.8.23）、源码安装交接助手 `-ExecutionPolicy Bypass`（1.8.22）。
+
+**验证**
+- `node --check` 关键文件通过；`npm run build:client` 重建 `client.js`（含 1.8.25）。
+- `npm test`：1105 测试、1044 通过、12 失败（1 项为安装清单 URL 断言，已修正为上游格式后单测 4/4 通过；其余 11 项为环境限制：PowerShell 执行策略与 Windows 符号链接权限，与 1.8.23 基线同类）、49 跳过。
+
 ## 1.8.23 — PAC 更新代理、系统证书库与面板版本重建
 
 **修复**
