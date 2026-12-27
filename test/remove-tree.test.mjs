@@ -53,6 +53,21 @@ test('checkpoint finish and failure restore preserve external package contents',
   c.finish();f.check();assert.equal(fs.realpathSync(path.join(f.tree,'node_modules','external')),fs.realpathSync(f.outside));
  }finally{f.close()}
 });
+test('checkpoint preserves a dangling dependency link instead of failing the transaction',()=>{
+ const f=fixture();try{
+  fs.writeFileSync(path.join(f.tree,'package.json'),'{"name":"fixture"}');fs.mkdirSync(path.join(f.tree,'node_modules'));
+  const missing=path.join(f.root,'temporarily-missing');
+  const live=path.join(f.tree,'node_modules','linked');
+  f.link(missing,live); // pnpm's linked package directory is temporarily absent
+  assert(fs.lstatSync(live).isSymbolicLink());
+  let c=checkpointProfile(f.tree,path.join(f.root,'recovery'));
+  // A structural restore must keep the link (still dangling here), not drop it.
+  c.restore();
+  assert(fs.lstatSync(live).isSymbolicLink());
+  assert.equal(path.resolve(path.dirname(live),fs.readlinkSync(live)),missing);
+  c.finish();
+ }finally{f.close()}
+});
 test('checkpoint cleanup failure is reported separately, without rollback of verified install',()=>{
  const warning=Maintenance.prototype.finishCleanup.call({prune(){return {errors:[]}}},{finish(){throw Object.assign(Error('busy'),{code:'EPERM'})}},'test');
  assert.deepEqual(warning,[{stage:'checkpoint',code:'EPERM'}]);

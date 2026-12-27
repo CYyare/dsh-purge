@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.9.3-ash.1 — 修复悬空依赖链接与 fork 版本更新判定（2026-12-27）
+
+**修复**
+- `lib/rollback-transaction.js` `copyDependencyTree`：Windows 下对依赖链接做 `statSync` 时，遇到 `ENOENT`/`ENOTDIR`（悬空链接）回退为 `junction` 创建检查点链接，不再让备份事务在 pnpm 链接（如 `dsh-our-free-model`）上抛出 `ENOENT ... stat`。
+- `lib/update-state.js` `versionIsNewer`：本地版本为 `<upstream>-ash` / `-ash.N` 时按同版本上游处理，上游 `1.9.3` 不再被判定高于本地 `1.9.3-ash.1`，避免更新器尝试安装不含本分支增强的上游包；`-ash` 构建号之间保持正常比较。
+- 版本升至 `1.9.3-ash.1`；同步 `package.json`/`package-lock.json`/README/README.en/AGENTS/INSTALLATION/MAINTENANCE/release-notes，新增 `docs/releases/1.9.3-ash.1.md`，重建 `client.js`。
+
+**测试**
+- 新增悬空 junction 检查点/恢复与 `versionIsNewer` fork 版本判定回归测试；相关更新、回滚与策略测试 57 项通过。
+- 完整 `npm test`（Windows）1123 项：1064 通过、49 跳过、10 失败；10 项失败均为本机环境限制（PowerShell 执行策略禁止脚本、符号链接权限），与 1.9.3-ash 基线同类，无本次回归。
+
 ## 1.9.3-ash — 合并上游 1.9.3 安装与回滚安全修复（2026-12-27）
 
 **合并**

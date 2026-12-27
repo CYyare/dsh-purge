@@ -61,6 +61,17 @@ test('semver ignores build metadata and handles large prerelease numbers',()=>{
   assert.equal(versionIsNewer('1.0.0-rc.1+z','1.0.0-rc.1+a'),false);
   assert.equal(versionIsNewer('1.0.0-rc.9007199254740993','1.0.0-rc.9007199254740992'),true);
 });
+test('fork builds are not offered the unforked upstream package of the same version',()=>{
+  for (const local of ['1.9.3-ash','1.9.3-ash.1','1.9.3-ash.2']) {
+    assert.equal(versionIsNewer('1.9.3',local),false,local);
+    assert.equal(versionIsNewer('1.9.2',local),false,local);
+    assert.equal(versionIsNewer('1.9.4',local),true,local);
+    assert.equal(versionIsNewer('1.10.0',local),true,local);
+    assert.equal(versionIsNewer('1.9.4-rc.1',local),true,local);
+    assert.equal(versionIsNewer('1.9.3-ash.3',local),true,local);
+  }
+  assert.equal(versionIsNewer('1.9.3', '1.9.3-rc.1'), true, 'ordinary prereleases still behave as before');
+});
 test('failed ZIP verification leaves target untouched, without even a rollback directory swap',async t=>{
   const {overlayFromZip}=await import('../lib/update-install.js');const home=fixture(t),dest=path.join(home,'install');fs.mkdirSync(dest);fs.writeFileSync(path.join(dest,'package.json'),'original');
   const before=fs.statSync(dest),rename=fs.renameSync;let swaps=0;
