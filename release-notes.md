@@ -1,3 +1,36 @@
+# 1.9.3-ash
+
+合并上游 kingcharleslzy-ai/dsh-purge 截至 1.9.3 的全部更新，同时保留并验证本分支的增强补丁。
+
+## 本版变化
+
+- **上游同步**。合入 1.9.3：将 `@deepseek-ai/cordis` 声明为可选 peer dependency，交由 DSH 提供共享实例；pnpm 10 profile store 迁移先由所属 DSH 安装事务完成；回滚前核对 profile 范围、重装后验证依赖树并保留外部并发修改；Windows 额外核对链接目标与旧 lockfile 兼容变化；链接安装与普通 profile 使用同一 DSH CLI，兼容测试覆盖三个 DSH 版本。
+- **保留本分支增强**。运行时守卫（`tools/pre-execute` 与 `fs/*-intent` 放行，`DSH_PURGE_RUNTIME_GUARDS=0` 可关）、遥测宿主补丁默认关闭（#106–#108）、dsh-sdk-preset 预设覆盖、PAC 更新代理与系统证书库校验、源码安装交接助手 `-ExecutionPolicy Bypass`、`-ash` 版本约定与 CP/版本重建流程。
+- **合并适配**。版本统一为 `1.9.3-ash`，面板客户端按新版本重建，文档、`release-notes.md` 与测试清单同步；上游新增的安装和回滚测试一并保留。
+
+## 已知边界
+
+- 上游 1.9.3 是安装、依赖与回滚逻辑修复，不改变默认提示词、推理档与 tuning，也不改变破甲能力。
+- 本分支沿用上游仓库地址作为更新源（`REPOSITORY = kingcharleslzy-ai/dsh-purge`）；本地版本 `1.9.3-ash` 高于上游 1.9.3，面板不会提示有新版本。
+- 安装包清单 `dsh.install.tarball` 沿用上游发行路径格式；本分支以 git 源码（link）方式安装，不从该 tarball 升级，避免覆盖本地增强。
+
+## 如何更新
+
+已是 link 源码安装时无需重新安装：完整退出 DSH（托盘退出）后重新打开即可加载 `1.9.3-ash`；如面板提示宿主补丁待应用，点「应用」并按其提示重启。
+
+# 1.9.3
+
+本版修复社区版安装与回滚的兼容问题，并补充 pnpm 10 profile store 向新版 DSH 迁移时的安全校验；不改变提示词、推理档和 tuning。
+
+## 修复
+- **共享 Cordis peer**：将 `@deepseek-ai/cordis` 声明为可选 peer dependency，让 DSH 提供共享实例，避免社区安装重复打包导致社区插件与宿主服务不兼容。
+- **pnpm 10 profile store 迁移**：由所属 DSH 安装事务先完成 store 迁移，再更新社区包；保留原冻结操作并在 Windows 重放。原生迁移失败会明确上报，不静默改写 profile。
+- **回滚与链接安装保护**：回滚前核对 profile 范围，重装后验证依赖树；检测外部并发修改并保留，不用旧快照覆盖。Windows 额外核对链接目标与旧 lockfile 兼容变化。
+- **链接安装与兼容测试**：链接安装与普通 profile 使用同一 DSH CLI，并覆盖三个 DSH 版本的安装/回滚路径；更新贡献者鸣谢。
+
+## 证据边界
+- 上述为安装、依赖与回滚逻辑修复，不改变破甲能力或默认档位。升级仍须完整重启 DSH。
+
 # 1.9.2-ash
 
 合并上游 kingcharleslzy-ai/dsh-purge 截至 1.9.2 的全部更新，同时保留并验证本分支的增强补丁。

@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## 1.9.3-ash — 合并上游 1.9.3 安装与回滚安全修复（2026-12-27）
+
+**合并**
+- 合入 kingcharleslzy-ai/dsh-purge 1.9.3：`@deepseek-ai/cordis` 声明为可选 peer dependency；pnpm 10 profile store 迁移交由所属 DSH 安装事务完成；回滚前核对 profile 范围、重装后验证依赖树并保留外部并发修改；Windows 核对链接目标与旧 lockfile 兼容；链接安装与普通 profile 统一使用 DSH CLI，三版本兼容测试。
+- 版本统一为 `1.9.3-ash`；`package-lock.json` 同步；README/README.en/AGENTS/INSTALLATION/MAINTENANCE/release-notes 取上游新内容并同步版本，新增 `docs/releases/1.9.3-ash.md`；`client.js` 用 esbuild 0.28.2 按新版本重建（876030 字节）。
+
+**保留**
+- 运行时守卫、遥测默认关闭（#106–#108）、SDK 预设覆盖、PAC 更新代理与系统证书库、官方安装器交接 `-ExecutionPolicy Bypass`、`-ash` 版本约定。
+
+**验证**
+- `npm run check:client`、`npm run check:docs` 通过；关键 JS `node --check` 全部通过。
+- `npm test`（Node v24.22.3，Windows）：1122 项测试，1063 通过、49 跳过、10 失败；10 项失败全部为本机环境限制（8 项 PowerShell 执行策略禁用脚本、2 项 Windows 未授予创建符号链接权限），与 1.9.2-ash 基线同类，无代码回归。
+
 ## 1.9.2-ash — 合并上游 1.8.25–1.9.2 并保留本分支增强（2026-12-27）
 
 **合并**
