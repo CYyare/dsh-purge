@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 1.9.2-ash — 合并上游 1.8.25–1.9.2 并保留本分支增强（2026-12-27）
+
+**合并**
+- `lib/index.js`：保留上游 preset-session/preset-transition scoped 导入，同时保留本分支运行时守卫导入与启用逻辑。
+- `package.json`：版本 1.9.2-ash；测试命令采用上游新清单并追加本分支 `update-pac`、`fork-extras`、`runtime-guards` 测试；兼容范围采用上游（含 0.4.0-rc.1）。
+- 文档：README/README.en/AGENTS/INSTALLATION/MAINTENANCE/compatibility/release-notes 取上游新内容并同步 1.9.2-ash；新增 docs/releases/1.9.2-ash.md；client.js 与 package-lock 重建。
+
+**保留**
+- 运行时守卫、遥测默认关闭 #106–108、SDK 预设覆盖、PAC 更新代理与系统证书库、官方安装器交接 `-ExecutionPolicy Bypass`。
+
 ## 1.8.25-ash — 合并上游 1.8.20 之后更新（含 1.8.24）并保留本分支增强
 
 **版本命名**
