@@ -1,3 +1,19 @@
+# 1.9.4-ash.1
+
+修复升级插件后状态页停在「磁盘写入完整 / 暂未确认当前进程已加载补丁」以及标题不显示版本的问题；宿主补丁内容未变。
+
+## 修复
+- **启动续签版本戳**：`verifyBoot` 不再因旧版调用方传入 `strict:false` 直接放弃桌面续签；启动自检逐条确认补丁为 applied/inactive 且入口证据为解包目录后，把 `applied.json` 续签到当前插件版本并标记 boot-verified。
+- **显式应用续签**：面板应用与 CLI `--apply` 在补丁已全部是最新时也调用 `markPatchesApplied()`，避免重跑应用后版本戳仍停留旧版。
+- **面板标题版本**：状态页标题不再隐藏插件版本号。
+
+## 版本与文档
+- 版本统一为 `1.9.4-ash.1`；同步 `package.json`、`package-lock.json`、README、README.en、AGENTS、INSTALLATION、MAINTENANCE 与本文件，新增 `docs/releases/1.9.4-ash.1.md`，重建 `client.js`。
+
+## 验证与升级
+- 新增 `test/runtime-evidence.test.mjs` 回归：旧版本戳在入口证据通过时续签为 boot-verified，错误布局仍拒绝续签。
+- link 源码安装完整退出 DSH（托盘退出）后重新打开即可加载；首次重启会由修复后的启动自检续签版本戳。
+
 # 1.9.4-ash
 
 合并社区上游 kingcharleslzy-ai/dsh-purge 1.9.4 的全部更新，并保留本分支的增强与发布约定；不改变默认提示词、推理档、tuning 或默认补丁范围。

@@ -366,10 +366,7 @@ export function PurgePage() {
             ? h(
                 "span",
                 { className: "dshpp-page-ver" },
-                t("page.community") +
-                  (tab === "status" && info?.plugin_version
-                    ? ""
-                    : __PANEL_VERSION__),
+                t("page.community") + __PANEL_VERSION__,
               )
             : null,
         ),

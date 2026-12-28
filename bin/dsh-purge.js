@@ -116,7 +116,9 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       : "  - 使用已有提示词文件");
     if (selected) {
       for (const error of selected.errors) console.error(error);
-      if (selected.complete && (selected.swap || summary.applied)) markPatchesApplied();
+      // 显式 --apply 即便所有补丁都已是「已是最新」，也要续签版本戳；
+      // 否则升级插件后重跑 apply 会留下旧版本戳，面板长期停在「暂未确认已加载」。
+      if (selected.complete) markPatchesApplied();
     } else if (state.shim_dir) {
       const r = await hostCore.patchShim(state.shim_dir);
       for (const [fname, st] of Object.entries(r)) {

@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 1.9.4-ash.1 — 修复版本戳续签与面板状态显示（2026-12-28）
+
+**修复**
+- `lib/reapply.js` `verifyBoot`：桌面 Windows 续签 boot-verified 时不再因旧调用方传入 `strict:false` 直接放弃；调用方已全量实检补丁，verifyBoot 再核实解包入口证据后把版本戳续签到当前插件版本。修复升级插件并重启后状态页长期停留「磁盘写入完整 / 暂未确认当前进程已加载补丁」。
+- `lib/index.js` `settleInstalledPatches`：启动自检发现宿主补丁完整但版本戳落后时以 `strict:true` 调用 `verifyBoot` 续签，并记录 `boot: host files verified; stamp refreshed`。
+- `bin/dsh-purge.js` `--apply`：即使全部补丁已是「已是最新」也调用 `markPatchesApplied()` 续签版本戳。
+- `packages/purge-panel/src/components/page.js`：面板标题始终显示插件版本，不再在状态页隐藏。
+
+**测试**
+- `test/runtime-evidence.test.mjs` 新增回归：旧版本戳在通过解包入口证据后续签为 boot-verified，入口为 archive_entry 时仍拒绝且保留旧戳。
+
+**版本**
+- 版本升至 `1.9.4-ash.1`；同步 `package.json`、`package-lock.json`、README、README.en、AGENTS、INSTALLATION、MAINTENANCE、`release-notes.md`，新增 `docs/releases/1.9.4-ash.1.md`，重建 `client.js`。
+
+## 1.9.4-ash — 合并社区上游 1.9.4（2026-12-28）
+
+- 合并 kingcharleslzy-ai/dsh-purge 1.9.4 的拒绝重试覆盖、重试日志与中断流、热更新与桌面 Web 预设、手机预设与备份互斥修复；保留运行时守卫、遥测默认关闭、SDK 预设覆盖、PAC 更新代理与系统证书校验等本分支增强。详见 `docs/releases/1.9.4-ash.md`。
+
 ## 1.9.3-ash.1 — 修复悬空依赖链接与 fork 版本更新判定（2026-12-27）
 
 **修复**

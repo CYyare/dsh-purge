@@ -148,6 +148,32 @@ test("Windows same-process pending stamp survives renewal and boot verification"
   }
 });
 
+test("stale stamp is refreshed on boot once desktop layout proves the unpacked entry", { skip: process.platform !== "win32" }, () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "purge-stamp-boot-refresh-"));
+  const previousHome = process.env.DSH_HOME;
+  try {
+    process.env.DSH_HOME = home;
+    const directory = path.join(home, "dsh-purge");
+    fs.mkdirSync(directory, { recursive: true });
+    fs.writeFileSync(path.join(directory, "applied.json"), JSON.stringify({
+      version: "0.0.1", sha: "apply:0.0.1", phase: "boot-verified", pid: 1, process_started_at: started,
+    }));
+    const badLayout = { state: "archive_entry", process: { matches_target: true }, disk: { archive_exists: true, unpacked_exists: true } };
+    assert.equal(verifyBoot({ strict: false, desktop: true, layout: badLayout }), false);
+    assert.equal(readAppliedStamp().version, "0.0.1");
+    const goodLayout = { state: "unpacked_entry", process: { matches_target: true }, disk: { archive_exists: false, unpacked_exists: true } };
+    assert.equal(verifyBoot({ strict: false, desktop: true, layout: goodLayout }), true);
+    const stamp = readAppliedStamp();
+    assert.equal(stamp.version, pluginVersion());
+    assert.equal(stamp.phase, "boot-verified");
+    assert.equal(stamp.pid, process.pid);
+  } finally {
+    if (previousHome === undefined) delete process.env.DSH_HOME;
+    else process.env.DSH_HOME = previousHome;
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
 test("boot evidence accepts only full applied/inactive patch status", () => {
   const patches = [{ id: 1 }, { id: 2 }];
   assert.equal(allPatchesReady({ 1: "applied", 2: "disabled" }, patches), true);
