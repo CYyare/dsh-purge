@@ -380,6 +380,9 @@ const panelZh = {
   "maint.off": "关闭",
   "maint.on": "开启",
   "maint.plain": "拒答 Off 纯文本救援",
+  "maint.plainLegacy": "旧版：拒答 Off 纯文本救援",
+  "maint.plainDesc":
+    "首次请求正常思考；仅拒答后的重试改用 Off、无工具、纯文本。",
   "maint.plainHint":
     "可选兜底，默认关闭。首次请求仍按 Max/High 正常思考；只有模型拒答后的重试改用 Off，并移除工具，只接收纯文本正文。已有工具历史的请求不改档。",
   "maint.default": "新会话默认关闭思考",
@@ -635,6 +638,9 @@ export const zh = {
   "health.legacy.pending": "旧版权限改动待恢复",
   "health.legacy.unmatched": "旧版权限改动无法核实",
   "evidence.unknown": "无法核实",
+  "evidence.sealed": "待解包",
+  "evidence.sealedHint":
+    "宿主文件仍在官方归档中。点「应用」解包并重新核对补丁。请等助手确认就绪后再完整退出 DSH。",
   "health.verdict.ok": "磁盘写入已完成，加载状态见上方",
   "groups.unreadable": "读取失败，补丁明细暂不可用；请刷新重试。",
   "filter.all": "全部",
@@ -691,6 +697,22 @@ export const zh = {
   "sw.saved": "已保存，点「应用」写入宿主",
   "sw.fail": "保存失败：{error}",
   "sw.applyHint": "开关只改插件设置。点「应用」写入宿主，再按提示重启。",
+  "tolerance.title": "会话容错",
+  "tolerance.subtitle":
+    "处理拒答重试与长上下文异常；部分模式会改变新会话推理档。",
+  "tolerance.unavailable": "不可用",
+  "tolerance.offStart": "Off 起步 + retry",
+  "tolerance.offStartDesc":
+    "新建会话默认使用 Off，并同时开启全局拒答重试；已有会话推理档不变。",
+  "tolerance.offStartHint":
+    "开启后，之后新建的桌面会话默认推理档设为 Off，同时开启全局拒答重试并清空旧的仅重试 Off 覆盖；已有会话推理档不变。关闭时恢复原档位，保留后来手动更改的设置。旧版未记录原档位时保留当前值。重试开关保持不变。该模式会降低新会话的推理档，可能影响复杂任务质量。",
+  "tolerance.offStartOn": "已开启：之后的新会话从 Off 起步，retry 同时开启",
+  "tolerance.offStartOff":
+    "已关闭。新会话默认档位为 {effort}，重试设置保持不变。",
+  "tolerance.newSessions": "新会话生效",
+  "tolerance.nextTurn": "下一回合生效",
+  "tolerance.applyRestart": "需「应用」+ 重启",
+  "tolerance.immediate": "立即生效",
   "steps.title": "写入流程",
   "steps.1.t": "点「应用」",
   "steps.1.d": "把开关对应的补丁写进宿主文件，写前自动备份。",
@@ -1441,6 +1463,9 @@ const panelEn = {
   "maint.off": "Turn off",
   "maint.on": "Turn on",
   "maint.plain": "Plain text fallback after refusal",
+  "maint.plainLegacy": "Legacy: plain text fallback after refusal",
+  "maint.plainDesc":
+    "Initial requests think normally; only retries after refusal use Off, no tools, and plain text.",
   "maint.plainHint":
     "Optional and off by default. Initial requests retain their reasoning level. Only retries after refusal use plain text without tools or thinking. Requests with existing tool history keep their settings.",
   "maint.default": "Disable thinking for new sessions",
@@ -1722,6 +1747,9 @@ export const en = {
   "health.legacy.pending": "Legacy permission restoration pending",
   "health.legacy.unmatched": "Legacy permission changes could not be verified",
   "evidence.unknown": "Cannot verify",
+  "evidence.sealed": "Awaiting extraction",
+  "evidence.sealedHint":
+    "Host files are still in the official archive. Select Apply to unpack and check the patches. Wait for the helper to confirm readiness before quitting DSH.",
   "health.verdict.ok": "Written to disk. Check the loading status above.",
   "groups.unreadable":
     "Read failed; patch detail is unavailable. Refresh to retry.",
@@ -1783,6 +1811,22 @@ export const en = {
   "sw.fail": "Save failed: {error}",
   "sw.applyHint":
     "The switch only changes the plugin setting. Press Apply above and restart to reach the host.",
+  "tolerance.title": "Session tolerance",
+  "tolerance.subtitle":
+    "Refusal recovery and long-context safeguards; some modes change the default reasoning for new sessions.",
+  "tolerance.unavailable": "Unavailable",
+  "tolerance.offStart": "Off start + retry",
+  "tolerance.offStartDesc":
+    "New sessions default to Off and enable global refusal retry. Existing sessions keep their reasoning level.",
+  "tolerance.offStartHint":
+    "When enabled, new desktop sessions default to Off, global refusal retry is turned on, and the legacy retry-only Off override is cleared. Existing sessions keep their reasoning level. Turning this off restores the previous level and keeps later manual changes. If an older version did not record the level, your current level is kept. Retry stays unchanged. This lowers reasoning for new sessions and may affect complex tasks.",
+  "tolerance.offStartOn": "Enabled: new sessions start at Off with retry on",
+  "tolerance.offStartOff":
+    "Disabled. New sessions use {effort}. Retry is unchanged.",
+  "tolerance.newSessions": "New sessions",
+  "tolerance.nextTurn": "Takes effect next turn",
+  "tolerance.applyRestart": "Apply + restart required",
+  "tolerance.immediate": "Takes effect immediately",
   "steps.title": "Write flow",
   "steps.1.t": "Press Apply",
   "steps.1.d":
