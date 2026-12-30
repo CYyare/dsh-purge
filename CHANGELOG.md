@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 1.9.10-ash — 合并社区上游 1.9.7–1.9.10（2026-12-30）
+
+- 合并 kingcharleslzy-ai/dsh-purge 1.9.7–1.9.10：DSH Desktop 0.4.0-rc.2 / 0.4.1-alpha.1 兼容、会话模式与组件版本校验、预设链接兼容、中断流保留、更新查询与性能改进、完整英文界面及技能/归档恢复修复。
+- 保留运行时守卫、遥测默认关闭（#106–#108）、dsh-sdk-preset 覆盖、PAC 更新代理与系统证书校验、悬空 junction 备份保护、`-ash` 版本约定、启动续签版本戳与面板标题版本显示。
+- 版本升至 `1.9.10-ash`；同步 `package.json`/`package-lock.json`/README/README.en/AGENTS/INSTALLATION/MAINTENANCE/`release-notes.md`，新增 `docs/releases/1.9.10-ash.md`，重建 `client.js`。
+
 ## 1.9.6-ash — 合并社区上游 1.9.6（2026-12-29）
 
 - 合并 kingcharleslzy-ai/dsh-purge 1.9.6 及其后的 #667/#668/#670 修复：Windows 换包确认与就绪回执、桌面维护与预设按会话撤回、桌面默认推理档保存/撤销边界、安装器分段下载校验、桌面自带 Node 选择、可选预设悬空链接容错、拒绝重试中断流放行；并合入 1.9.5「Off 起步 + retry」与首屏「会话容错」分组。

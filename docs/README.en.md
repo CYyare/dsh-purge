@@ -11,9 +11,9 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 [![GitHub Forks](https://img.shields.io/github/forks/kingcharleslzy-ai/dsh-purge?style=flat&logo=github&label=Forks)](https://github.com/kingcharleslzy-ai/dsh-purge/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/kingcharleslzy-ai/dsh-purge)
 
-Current version 1.9.6-ash · supports **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](compatibility.md)
+Current version 1.9.10-ash · supports **DSH Desktop 0.4.1-alpha.1 / 0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5** · [Compatibility](compatibility.md)
 
-1.9.6-ash merges community 1.9.6's Windows handoff confirmation, desktop maintenance and preset isolation fixes while keeping this fork's runtime guards, telemetry-off defaults, SDK preset override, PAC update proxy and system certificate verification. [Release notes](releases/1.9.6-ash.md).
+1.9.10-ash merges community upstream 1.9.7–1.9.10 with DSH Desktop 0.4.0-rc.2 / 0.4.1-alpha.1 support, preset link compatibility, update lookup and performance improvements, while keeping this fork's runtime guards, telemetry-off defaults, SDK preset override, PAC update proxy and system certificate verification. [Release notes](releases/1.9.10-ash.md).
 
 ## Major update · Purge Community now supports dsh-go
 
@@ -21,7 +21,7 @@ Current version 1.9.6-ash · supports **DSH Desktop 0.4.0-rc.1 / 0.4.0-alpha.1 /
 
 [Set up dsh-go](#dsh-go) · [Tested versions and limits](compatibility.md#dsh-go)
 
-**New in 1.9.6** · Fixes Windows handoff confirmation, desktop runtime selection, default reasoning-level save/undo ownership and prompt withdrawal for excluded presets. Installer range downloads now validate offsets and lengths, and Windows x64 plus macOS arm64 0.4.0-rc.1 acceptance records are included. Default prompts, reasoning levels and tuning are unchanged. [Release notes](releases/1.9.6.md) · [Downloads](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest)
+**New in 1.9.10** · Adapts to DSH Desktop `0.4.1-alpha.1` session modes (preserving legacy Creator vs. Legacy selections and verifying desktop shell + CLI component versions), completes English localization across the remaining panel diagnostics, legal disclaimer, LiangShen control and Lab UI (zero overhead in Chinese mode), fixes legacy-upgrade direct whitelist switching, and speeds up CI/release verification. Default prompts, reasoning levels and tuning are unchanged. [Release notes](releases/1.9.10.md) · [Downloads](https://github.com/kingcharleslzy-ai/dsh-purge/releases/latest)
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -113,7 +113,7 @@ Leave the npm registry at its working value. If pnpm requests `github.com/…/ya
 - CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
 
 ```sh
-dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.9.6-ash/dsh-purge-community-1.9.6-ash.tgz"
+dsh plugin --profile web add "https://github.com/kingcharleslzy-ai/dsh-purge/releases/download/v1.9.10-ash/dsh-purge-community-1.9.10-ash.tgz"
 ```
 
 Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
@@ -154,7 +154,7 @@ Purge Community maintains this integration. Testing used [dsh-go 2.3.3](https://
 
 On the development branch, the Purge composer undo button, setting, and slash command are retired. Legacy HTTP calls, draft restoration and existing conversation history remain supported. Use the undo entry supplied by your host or a separate plugin when available.
 
-If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](releases/1.9.6.md).
+If the plugin version changed but the host files are already up to date, use Apply once to refresh the version record. A pending restart stays visible until the host restarts. [Release notes](releases/1.9.10.md).
 
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
 
@@ -162,7 +162,7 @@ Two separate preferences (check / install), default check-only every six hours. 
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-community` 1.9.6-ash · verified on DSH Desktop [0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-community` 1.9.10-ash · verified on DSH Desktop [0.4.1-alpha.1 / 0.4.0-rc.2 / 0.4.0-rc.1 / 0.4.0-alpha.1 / 0.3.0-rc.5 / 0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 
@@ -278,8 +278,11 @@ Thank you to the original author, code contributors, and everyone who provided r
     <td align="center" width="120"><a href="https://github.com/uettypi"><img src="https://avatars.githubusercontent.com/u/186441686?s=112" width="56" height="56" alt="uettypi" /><br /><sub>uettypi</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xiaobaifly7"><img src="https://avatars.githubusercontent.com/u/196511160?s=112" width="56" height="56" alt="xiaobaifly7" /><br /><sub>xiaobaifly7</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/xinspark"><img src="https://avatars.githubusercontent.com/u/109896752?s=112" width="56" height="56" alt="xinspark" /><br /><sub>xinspark</sub></a></td>
+    <td align="center" width="120"><a href="https://github.com/yan-vision"><img src="https://avatars.githubusercontent.com/u/188861323?s=112" width="56" height="56" alt="yan-vision" /><br /><sub>yan-vision</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/YifanHere"><img src="https://avatars.githubusercontent.com/u/62582492?s=112" width="56" height="56" alt="YifanHere" /><br /><sub>YifanHere</sub></a></td>
     <td align="center" width="120"><a href="https://github.com/ZhizhenS"><img src="https://avatars.githubusercontent.com/u/290656878?s=112" width="56" height="56" alt="ZhizhenS" /><br /><sub>ZhizhenS</sub></a></td>
+  </tr>
+  <tr>
     <td align="center" width="120"><a href="https://github.com/zzzfan008-rgb"><img src="https://avatars.githubusercontent.com/u/291572128?s=112" width="56" height="56" alt="zzzfan008-rgb" /><br /><sub>zzzfan008-rgb</sub></a></td>
   </tr>
 </table>
